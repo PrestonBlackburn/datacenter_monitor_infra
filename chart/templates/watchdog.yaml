@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: {{ .Release.Name }}-sensor-watchdog
+    labels:
+        app: watchdog
+        release: {{ .Release.Name }}
+        component: watchdog
+
+spec:
+    replicas: 1
+    strategy:
+      type: Recreate
+    selector:
+        matchLabels:
+            app: watchdog
+            release: {{ .Release.Name }}
+    template:
+        metadata:
+            labels:
+                app: watchdog
+                release: {{ .Release.Name }}
+                component: watchdog
+        spec:
+            terminationGracePeriodSeconds: 5
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
+            containers:
+            - name: sensor-watchdog
+              image: "{{ .Values.watchdog.image | default "sensor-watchdog:latest" }}"
+              imagePullPolicy: {{ if eq .Values.global.environment "dev" }}IfNotPresent{{ else }}Always{{ end }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+              - secretRef: 
+                  name: {{ .Values.global.secret_name }}
+              env:
+              - name: POSTGRES_HOST
+                value: "{{.Release.Name}}-{{ .Values.database.host }}"
+              - name: POSTGRES_PORT
+                value: {{ .Values.database.port | quote }}
+
+              resources:
+                limits: 
+                  cpu: "200m"
+                  memory: "256Mi"
+                requests: 
+                  cpu: "50m"
+                  memory: "64Mi"
+              

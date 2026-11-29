@@ -26,3 +26,6 @@ dashboard:
   image: ghcr.io/prestonblackburn/sensor-dashboard:latest
   host: dashboard-svc
   port: 8000
+
+watchdog: 
+  image: ghcr.io/prestonblackburn/sensor-watchdog:latest

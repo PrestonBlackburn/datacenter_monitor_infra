@@ -26,3 +26,6 @@ dashboard:
   image: null
   host: dashboard-svc
   port: 8000
+
+watchdog: 
+  image: null
